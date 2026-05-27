@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowSpace — Пространство для задач</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0c10; min-height: 100vh; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(45, 212, 191, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.5); }
+        .bg-gradient {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+            background: radial-gradient(ellipse at 20% 30%, #1a1f2e, #0a0c10);
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 32px 24px; position: relative; z-index: 1; }
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 32px; background: rgba(15, 20, 30, 0.6); backdrop-filter: blur(12px);
+            border-radius: 60px; margin-bottom: 48px; border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .logo {
+            font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #2dd4bf 100%); -webkit-background-clip: text;
+            background-clip: text; color: transparent;
+            cursor: pointer;
+        }
+        .nav-buttons { display: flex; gap: 12px; }
+        .nav-btn { padding: 10px 24px; border-radius: 40px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; }
+        .nav-btn-outline { background: transparent; color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.15); }
+        .nav-btn-outline:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(45, 212, 191, 0.5); }
+        .nav-btn-primary { background: linear-gradient(95deg, #2dd4bf 0%, #0f766e 100%); color: #0a0c10; font-weight: 600; }
+        .user-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .profile-btn {
+            background: rgba(45, 212, 191, 0.15);
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #2dd4bf;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-btn:hover { background: rgba(45, 212, 191, 0.3); transform: translateY(-1px); }
+        .role-badge {
+            background: rgba(45, 212, 191, 0.2);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            color: #2dd4bf;
+        }
+        .admin-icon-btn {
+            background: rgba(45, 212, 191, 0.15);
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #2dd4bf;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+        .admin-icon-btn:hover { background: rgba(45, 212, 191, 0.3); transform: translateY(-1px); }
+        .hero { text-align: center; padding: 60px 20px 80px; }
+        .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 700; background: linear-gradient(135deg, #ffffff 0%, #2dd4bf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 20px; }
+        .hero p { color: #94a3b8; font-size: 18px; }
+        .app-card { background: rgba(18, 22, 35, 0.8); backdrop-filter: blur(16px); border-radius: 40px; border: 1px solid rgba(255, 255, 255, 0.06); overflow: hidden; }
+        .app-header { padding: 32px 32px 0 32px; }
+        .app-title { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #e2e8f0; }
+        .app-subtitle { color: #64748b; font-size: 14px; margin-top: 4px; }
+        .app-content { padding: 32px; }
+        .task-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 20px; }
+        .btn-create { background: linear-gradient(95deg, #2dd4bf 0%, #0f766e 100%); color: #0a0c10; padding: 12px 28px; border-radius: 40px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
+        .btn-create:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(45,212,191,0.3); }
+        .filter-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 60px;
+            padding: 6px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .filter-chip { padding: 6px 18px; border-radius: 40px; font-size: 13px; font-weight: 500; cursor: pointer; background: rgba(255, 255, 255, 0.04); color: #94a3b8; border: none; transition: all 0.2s; }
+        .filter-chip.active { background: #2dd4bf; color: #0a0c10; }
+        .custom-select {
+            position: relative;
+            display: inline-block;
+        }
+        .custom-select-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #e2e8f0;
+            transition: all 0.2s;
+        }
+        .custom-select-trigger:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(45,212,191,0.5); }
+        .custom-select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 8px;
+            background: #1a1f2e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            min-width: 180px;
+            z-index: 100;
+            overflow: hidden;
+            display: none;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        }
+        .custom-select-dropdown.show { display: block; }
+        .custom-select-option { padding: 10px 20px; cursor: pointer; font-size: 13px; color: #e2e8f0; transition: all 0.2s; }
+        .custom-select-option:hover { background: rgba(45,212,191,0.2); }
+        .custom-select-option.selected { background: #2dd4bf; color: #0a0c10; }
+        .users-selector-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+            margin: 12px 0;
+            padding-right: 6px;
+        }
+        .user-select-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .user-select-card:hover {
+            background: rgba(45, 212, 191, 0.15);
+            border-color: rgba(45, 212, 191, 0.3);
+            transform: translateX(4px);
+        }
+        .user-select-card.selected {
+            background: rgba(45, 212, 191, 0.25);
+            border-color: #2dd4bf;
+        }
+        .user-select-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, #2dd4bf, #0f766e); border-radius: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; }
+        .user-select-info { flex: 1; }
+        .user-select-name { font-weight: 600; color: #e2e8f0; }
+        .user-select-role { font-size: 11px; color: #2dd4bf; margin-top: 2px; }
+        .modal .admin-title { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; }
+        .tasks-table { width: 100%; border-collapse: collapse; }
+        .tasks-table th { text-align: left; padding: 16px 12px; font-size: 12px; font-weight: 600; color: #64748b; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .tasks-table td { padding: 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #e2e8f0; vertical-align: middle; }
+        .task-title { font-weight: 600; margin-bottom: 4px; }
+        .task-desc { font-size: 12px; color: #64748b; }
+        .task-meta { font-size: 10px; color: #4a5568; margin-top: 4px; }
+        .status-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+        .status-chip { padding: 5px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; cursor: pointer; background: rgba(255,255,255,0.04); color: #94a3b8; border: none; transition: all 0.2s; }
+        .status-chip.active-todo { background: rgba(251,191,36,0.2); color: #fbbf24; }
+        .status-chip.active-progress { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .status-chip.active-done { background: rgba(45,212,191,0.2); color: #2dd4bf; }
+        .status-chip.disabled { opacity: 0.5; cursor: not-allowed; }
+        .action-buttons { display: flex; gap: 6px; }
+        .action-btn { background: rgba(255,255,255,0.04); border: none; cursor: pointer; font-size: 16px; padding: 6px; border-radius: 40px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; color: #64748b; }
+        .action-btn:hover { background: rgba(45,212,191,0.2); color: #2dd4bf; }
+        .delete-btn:hover { background: rgba(239,68,68,0.2); color: #ef4444; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #64748b; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #12162b; border-radius: 32px; padding: 32px; width: 550px; max-width: 90%; border: 1px solid rgba(45,212,191,0.2); max-height: 85vh; overflow-y: auto; }
+        .modal h3 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; color: #e2e8f0; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .modal p { color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
+        .modal input, .modal textarea { width: 100%; padding: 12px 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; background: rgba(0,0,0,0.3); color: white; font-family: 'Inter', sans-serif; margin-bottom: 16px; }
+        .modal textarea { resize: vertical; min-height: 80px; }
+        .modal-buttons { display: flex; gap: 12px; margin-top: 8px; }
+        .modal-buttons button { flex: 1; padding: 12px; border-radius: 40px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-modal-primary { background: #2dd4bf; color: #0a0c10; }
+        .btn-modal-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,212,191,0.3); }
+        .btn-modal-secondary { background: rgba(255,255,255,0.05); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); }
+        .btn-modal-danger { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+        .profile-avatar-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+        .profile-avatar { width: 100px; height: 100px; background: linear-gradient(135deg, #2dd4bf, #0f766e); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 700; color: white; margin-bottom: 12px; background-size: cover; background-position: center; }
+        .avatar-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 12px; }
+        .avatar-buttons { display: flex; gap: 10px; margin-top: 8px; }
+        .avatar-upload-btn, .avatar-delete-btn {
+            background: rgba(45, 212, 191, 0.2);
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            padding: 8px 16px;
+            border-radius: 40px;
+            color: #2dd4bf;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+        .avatar-delete-btn { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #ef4444; }
+        .avatar-upload-btn:hover { background: rgba(45,212,191,0.3); }
+        .avatar-delete-btn:hover { background: rgba(239,68,68,0.3); }
+        .profile-stats { display: flex; gap: 24px; margin: 20px 0; padding: 16px; background: rgba(255,255,255,0.03); border-radius: 24px; justify-content: center; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #2dd4bf; }
+        .stat-label { font-size: 11px; color: #64748b; margin-top: 4px; }
+        .team-users-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .team-user-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 12px 16px;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .team-user-card:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(45, 212, 191, 0.3); }
+        .team-user-info { display: flex; align-items: center; gap: 12px; }
+        .team-user-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #2dd4bf, #0f766e); border-radius: 40px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: white; }
+        .team-user-details { display: flex; flex-direction: column; }
+        .team-user-name { font-weight: 600; color: #e2e8f0; }
+        .team-user-role { font-size: 11px; color: #2dd4bf; margin-top: 2px; }
+        .team-user-role.user { color: #94a3b8; }
+        .team-user-role.manager { color: #60a5fa; }
+        .team-user-role.admin { color: #fbbf24; }
+        .team-user-role.viewer { color: #a78bfa; }
+        .delete-team-btn { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+        .delete-team-btn:hover { background: rgba(239, 68, 68, 0.3); transform: translateY(-1px); }
+        .add-user-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .add-user-title { font-size: 14px; font-weight: 600; color: #94a3b8; margin-bottom: 12px; }
+        .add-user-form { display: flex; gap: 12px; flex-wrap: wrap; }
+        .add-user-form input { flex: 1; padding: 12px 16px; border-radius: 40px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.3); color: white; }
+        .confirm-modal-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: #1a1f2e; border-left: 3px solid #2dd4bf; padding: 12px 20px; border-radius: 16px; color: #e2e8f0; font-size: 13px; z-index: 1100; animation: slideIn 0.2s ease; }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 768px) { .hero h1 { font-size: 36px; } .app-content { padding: 20px; } .filter-section { flex-direction: column; align-items: stretch; } .task-toolbar { flex-direction: column; } .navbar { flex-wrap: wrap; gap: 12px; } }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="container">
+        <div class="navbar">
+            <span class="logo" onclick="window.location.reload()">FlowSpace</span>
+            <div class="nav-buttons" id="navButtons">
+                <button class="nav-btn nav-btn-outline" onclick="openLoginModal()">Вход</button>
+                <button class="nav-btn nav-btn-primary" onclick="openRegisterModal()">Регистрация</button>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <div class="profile-btn" onclick="openProfileModal()">Профиль</div>
+                <span class="role-badge" id="currentUserRole">role</span>
+                <div id="adminPanelBtn" class="admin-icon-btn" style="display: none;" onclick="openTeamModal()">Команда</div>
+                <button class="nav-btn nav-btn-outline" onclick="logout()" style="padding: 6px 18px;">Выйти</button>
+            </div>
+        </div>
+        <div class="hero" id="heroSection">
+            <h1>Пространство для задач</h1>
+            <p>Создавай, назначай, отслеживай</p>
+        </div>
+        <div class="app-card" id="appCard" style="display: none;">
+            <div class="app-header">
+                <div class="app-title">Ваши задачи</div>
+            </div>
+            <div class="app-content">
+                <div class="task-toolbar">
+                    <button class="btn-create" id="createTaskBtn" onclick="openCreateModal()">Новая задача</button>
+                    <div class="filter-section">
+                        <div class="filter-group">
+                            <button class="filter-chip active" data-filter="" onclick="setFilter('')">Все</button>
+                            <button class="filter-chip" data-filter="To Do" onclick="setFilter('To Do')">Нужно сделать</button>
+                            <button class="filter-chip" data-filter="In Progress" onclick="setFilter('In Progress')">В работе</button>
+                            <button class="filter-chip" data-filter="Done" onclick="setFilter('Done')">Готово</button>
+                        </div>
+                        <div class="custom-select" id="userFilterSelect">
+                            <div class="custom-select-trigger" onclick="toggleUserFilterDropdown(event)">
+                                <span id="filterAssigneeLabel">Все исполнители</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="custom-select-dropdown" id="userFilterDropdown"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="taskList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div id="loginModal" class="modal-overlay"><div class="modal"><h3>Вход</h3><input type="text" id="loginUsername" placeholder="Логин"><input type="password" id="loginPassword" placeholder="Пароль"><div class="modal-buttons"><button class="btn-modal-secondary" onclick="closeLoginModal()">Отмена</button><button class="btn-modal-primary" onclick="login()">Войти</button></div></div></div>
+    <div id="registerModal" class="modal-overlay"><div class="modal"><h3>Регистрация</h3><input type="text" id="regUsername" placeholder="Логин"><input type="password" id="regPassword" placeholder="Пароль"><div class="modal-buttons"><button class="btn-modal-secondary" onclick="closeRegisterModal()">Отмена</button><button class="btn-modal-primary" onclick="register()">Зарегистрироваться</button></div></div></div>
+    <div id="createModal" class="modal-overlay"><div class="modal"><h3>Новая задача</h3><input type="text" id="taskTitle" placeholder="Название"><textarea id="taskDesc" placeholder="Описание"></textarea><div style="font-size: 14px; font-weight: 600; color: #e2e8f0; margin: 12px 0 8px;">Назначить исполнителя</div><div id="assigneeSelector" class="users-selector-grid"></div><div class="modal-buttons"><button class="btn-modal-secondary" onclick="closeCreateModal()">Отмена</button><button class="btn-modal-primary" onclick="createTask()">Создать</button></div></div></div>
+    <div id="editModal" class="modal-overlay"><div class="modal"><h3>Редактировать задачу</h3><input type="text" id="editTaskId" style="display:none;"><input type="text" id="editTitle" placeholder="Название"><textarea id="editDesc" placeholder="Описание"></textarea><div class="modal-buttons"><button class="btn-modal-secondary" onclick="closeEditModal()">Отмена</button><button class="btn-modal-primary" onclick="saveEditTask()">Сохранить</button></div></div></div>
+    <div id="deleteConfirmModal" class="modal-overlay"><div class="modal"><h3>Удаление задачи</h3><p>Вы уверены, что хотите удалить эту задачу? Это действие нельзя отменить.</p><div class="modal-buttons"><button class="btn-modal-secondary" onclick="closeDeleteModal()">Отмена</button><button class="btn-modal-danger" onclick="confirmDeleteTask()">Удалить</button></div></div></div>
+    <div id="profileModal" class="modal-overlay"><div class="modal"><h3>Мой профиль</h3><div id="profileContent"></div><div class="modal-buttons"><button class="btn-modal-primary" onclick="closeProfileModal()">Закрыть</button></div></div></div>
+    <div id="teamModal" class="modal-overlay"><div class="modal"><h3>Управление командой</h3><div id="teamPanelContent"></div><div class="modal-buttons"><button class="btn-modal-secondary" onclick="closeTeamModal()">Закрыть</button></div></div></div>
+    <div id="deleteUserConfirmModal" class="modal-overlay"><div class="modal"><h3>Удаление пользователя</h3><p>Вы уверены, что хотите удалить этого пользователя? Все его задачи будут переназначены.</p><div class="confirm-modal-buttons"><button class="btn-modal-secondary" onclick="closeDeleteUserModal()">Отмена</button><button class="btn-modal-danger" onclick="confirmDeleteUser()">Удалить</button></div></div></div>
+
+    <script>
+        let token = null, currentFilter = '', currentUserFilter = '', currentUserName = '', currentUserRole = '', currentUserId = null, usersList = [], selectedAssigneeId = null;
+        let pendingDeleteTaskId = null;
+        let pendingDeleteUserId = null;
+
+        function showToast(msg, type='success') { let t=document.createElement('div'); t.className=`toast ${type}`; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+        
+        function toggleUserFilterDropdown(event) {
+            event.stopPropagation();
+            let dropdown = document.getElementById('userFilterDropdown');
+            let isShow = dropdown.classList.contains('show');
+            document.querySelectorAll('.custom-select-dropdown').forEach(d => d.classList.remove('show'));
+            if (!isShow) dropdown.classList.add('show');
+        }
+        function closeAllDropdowns() { document.querySelectorAll('.custom-select-dropdown').forEach(d => d.classList.remove('show')); }
+        function setUserFilter(username, displayName) {
+            currentUserFilter = username;
+            let label = document.getElementById('filterAssigneeLabel');
+            if (label) label.innerText = displayName;
+            loadTasks();
+            closeAllDropdowns();
+            document.querySelectorAll('.custom-select-option').forEach(opt => {
+                opt.classList.toggle('selected', opt.getAttribute('data-value') === username);
+            });
+        }
+        function renderUserFilterDropdown() {
+            let container = document.getElementById('userFilterDropdown');
+            if (!container) return;
+            container.innerHTML = '';
+            let allOption = document.createElement('div');
+            allOption.className = 'custom-select-option' + (currentUserFilter === '' ? ' selected' : '');
+            allOption.innerText = 'Все исполнители';
+            allOption.onclick = () => setUserFilter('', 'Все исполнители');
+            container.appendChild(allOption);
+            usersList.filter(u => u.username !== 'admin' && u.username !== currentUserName).forEach(u => {
+                let option = document.createElement('div');
+                option.className = 'custom-select-option' + (currentUserFilter === u.username ? ' selected' : '');
+                option.innerText = `${u.username}`;
+                option.setAttribute('data-value', u.username);
+                option.onclick = (e) => { e.stopPropagation(); setUserFilter(u.username, `${u.username}`); };
+                container.appendChild(option);
+            });
+        }
+        
+        document.addEventListener('click', function() { closeAllDropdowns(); });
+        
+        function openTeamModal() { renderTeamPanel(); document.getElementById('teamModal').classList.add('active'); }
+        function closeTeamModal() { document.getElementById('teamModal').classList.remove('active'); }
+        
+        function openDeleteUserModal(userId) { pendingDeleteUserId = userId; document.getElementById('deleteUserConfirmModal').classList.add('active'); }
+        function closeDeleteUserModal() { document.getElementById('deleteUserConfirmModal').classList.remove('active'); pendingDeleteUserId = null; }
+        function confirmDeleteUser() { if(pendingDeleteUserId) { fetch(`/users/${pendingDeleteUserId}`,{method:'DELETE'}).then(()=>{ showToast('Пользователь удалён'); closeDeleteUserModal(); renderTeamPanel(); loadUsers(); }); } }
+        
+        function renderTeamPanel() {
+            fetch('/users').then(r=>r.json()).then(users => {
+                let panel = document.getElementById('teamPanelContent');
+                panel.innerHTML = `
+                    <div class="team-users-grid" id="teamUsersList">
+                        ${users.filter(u => u.username !== 'admin').map(u => `
+                            <div class="team-user-card">
+                                <div class="team-user-info">
+                                    <div class="team-user-avatar">${u.username[0].toUpperCase()}</div>
+                                    <div class="team-user-details">
+                                        <div class="team-user-name">${escapeHtml(u.username)}</div>
+                                        <div class="team-user-role ${u.role}">${u.role === 'admin' ? 'Администратор' : (u.role === 'manager' ? 'Менеджер' : (u.role === 'user' ? 'Пользователь' : 'Наблюдатель'))}</div>
+                                    </div>
+                                </div>
+                                <button class="delete-team-btn" onclick="openDeleteUserModal(${u.id})">Удалить</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="add-user-section">
+                        <div class="add-user-title">Добавить нового участника</div>
+                        <div class="add-user-form">
+                            <input type="text" id="teamNewUserName" placeholder="Имя участника">
+                            <input type="password" id="teamNewUserPass" placeholder="Пароль">
+                            <button class="btn-create" style="padding: 12px 24px; background: linear-gradient(95deg, #2dd4bf 0%, #0f766e 100%); color: #0a0c10; border: none; border-radius: 40px; cursor: pointer; font-weight: 600;" onclick="addNewUserFromTeam()">Добавить</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        function addNewUserFromTeam() {
+            let u = document.getElementById('teamNewUserName')?.value.trim();
+            let p = document.getElementById('teamNewUserPass')?.value.trim();
+            if(!u||!p) return showToast('Заполните все поля','error');
+            fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})})
+            .then(r=>r.json()).then(d=>{ if(d.message==='OK'){ showToast('Пользователь добавлен'); if(document.getElementById('teamNewUserName')) document.getElementById('teamNewUserName').value=''; if(document.getElementById('teamNewUserPass')) document.getElementById('teamNewUserPass').value=''; renderTeamPanel(); loadUsers(); } else showToast(d.error||'Ошибка','error'); });
+        }
+        
+        function renderAssigneeSelector() {
+            fetch('/users').then(r=>r.json()).then(users => {
+                let container = document.getElementById('assigneeSelector');
+                if (!container) return;
+                let filteredUsers = users.filter(u => u.username !== 'admin' && u.username !== currentUserName);
+                container.innerHTML = filteredUsers.map(u => `
+                    <div class="user-select-card" onclick="selectAssigneeCard(${u.id})" data-user-id="${u.id}">
+                        <div class="user-select-avatar">${u.username[0].toUpperCase()}</div>
+                        <div class="user-select-info">
+                            <div class="user-select-name">${escapeHtml(u.username)}</div>
+                            <div class="user-select-role">${u.role === 'manager' ? 'Менеджер' : (u.role === 'user' ? 'Пользователь' : 'Наблюдатель')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                if (filteredUsers.length === 0) {
+                    container.innerHTML = '<div style="color:#64748b; text-align:center; padding:20px;">Нет доступных исполнителей</div>';
+                }
+            });
+        }
+        function selectAssigneeCard(userId) {
+            selectedAssigneeId = userId;
+            document.querySelectorAll('.user-select-card').forEach(card => card.classList.remove('selected'));
+            let selectedCard = document.querySelector(`.user-select-card[data-user-id="${userId}"]`);
+            if (selectedCard) selectedCard.classList.add('selected');
+        }
+        
+        function canChangeStatus(task) {
+            if (currentUserRole === 'admin') return true;
+            if (currentUserRole === 'manager') return true;
+            if (currentUserRole === 'user' && task.assignee === currentUserName) return true;
+            return false;
+        }
+        function canEditTask() {
+            if (currentUserRole === 'viewer') { showToast('У вас нет прав на редактирование', 'error'); return false; }
+            return true;
+        }
+        function canDeleteTask() {
+            if (currentUserRole === 'viewer') { showToast('У вас нет прав на удаление', 'error'); return false; }
+            return true;
+        }
+        
+        function openDeleteModal(taskId) { if (!canDeleteTask()) return; pendingDeleteTaskId = taskId; document.getElementById('deleteConfirmModal').classList.add('active'); }
+        function closeDeleteModal() { document.getElementById('deleteConfirmModal').classList.remove('active'); pendingDeleteTaskId = null; }
+        function confirmDeleteTask() { if(pendingDeleteTaskId) { fetch(`/tasks/${pendingDeleteTaskId}`,{ method:'DELETE', headers: { 'X-User-Role': currentUserRole } }).then(()=>{ showToast('Задача удалена'); closeDeleteModal(); loadTasks(); }); } }
+        
+        let userAvatarData = {};
+        function loadAvatarFromStorage() {
+            let saved = localStorage.getItem(`avatar_${currentUserName}`);
+            if (saved) userAvatarData[currentUserName] = saved;
+        }
+        function saveAvatarToStorage(dataUrl) {
+            userAvatarData[currentUserName] = dataUrl;
+            localStorage.setItem(`avatar_${currentUserName}`, dataUrl);
+        }
+        function deleteAvatar() {
+            delete userAvatarData[currentUserName];
+            localStorage.removeItem(`avatar_${currentUserName}`);
+            openProfileModal();
+            showToast('Аватар удалён');
+        }
+        function openProfileModal() {
+            loadAvatarFromStorage();
+            Promise.all([fetch('/tasks').then(r=>r.json()), fetch('/users').then(r=>r.json())]).then(([tasks, users]) => {
+                let userTasks = tasks.filter(t => t.assignee === currentUserName);
+                let completedTasks = userTasks.filter(t => t.status === 'Done').length;
+                let userData = users.find(u => u.username === currentUserName);
+                let regDate = userData?.created_at || (currentUserName === 'admin' || currentUserName === 'manager' || currentUserName === 'john' || currentUserName === 'viewer' ? '20.05.2026' : new Date().toLocaleDateString('ru-RU'));
+                let lastLogin = localStorage.getItem(`lastLogin_${currentUserName}`) || new Date().toLocaleDateString('ru-RU') + ' ' + new Date().toLocaleTimeString('ru-RU');
+                let avatarHtml = '';
+                if (userAvatarData[currentUserName]) {
+                    avatarHtml = `<img src="${userAvatarData[currentUserName]}" class="avatar-preview" id="profileAvatarImg">`;
+                } else {
+                    avatarHtml = `<div class="profile-avatar" id="profileAvatarDiv">${currentUserName[0].toUpperCase()}</div>`;
+                }
+                document.getElementById('profileContent').innerHTML = `
+                    <div class="profile-avatar-section">
+                        ${avatarHtml}
+                        <div class="avatar-buttons">
+                            <label class="avatar-upload-btn">
+                                Загрузить
+                                <input type="file" id="avatarUpload" accept="image/jpeg,image/png,image/jpg" style="display:none;" onchange="uploadAvatar(event)">
+                            </label>
+                            ${userAvatarData[currentUserName] ? `<button class="avatar-delete-btn" onclick="deleteAvatar()">Удалить</button>` : ''}
+                        </div>
+                    </div>
+                    <p><strong>Логин:</strong> ${escapeHtml(currentUserName)}</p>
+                    <p><strong>Роль:</strong> ${currentUserRole === 'admin' ? 'Администратор' : (currentUserRole === 'manager' ? 'Менеджер' : (currentUserRole === 'user' ? 'Пользователь' : 'Наблюдатель'))}</p>
+                    <p><strong>Дата регистрации:</strong> ${regDate}</p>
+                    <p><strong>Последний вход:</strong> ${lastLogin}</p>
+                    <div class="profile-stats">
+                        <div class="stat-item"><div class="stat-value">${userTasks.length}</div><div class="stat-label">Всего задач</div></div>
+                        <div class="stat-item"><div class="stat-value">${completedTasks}</div><div class="stat-label">Выполнено</div></div>
+                        <div class="stat-item"><div class="stat-value">${userTasks.length - completedTasks}</div><div class="stat-label">В работе</div></div>
+                    </div>
+                `;
+                if (userAvatarData[currentUserName]) {
+                    let img = document.getElementById('profileAvatarImg');
+                    if (img) img.src = userAvatarData[currentUserName];
+                }
+                document.getElementById('profileModal').classList.add('active');
+            });
+        }
+        window.uploadAvatar = function(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.match('image.*')) { showToast('Можно загружать только изображения', 'error'); return; }
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                saveAvatarToStorage(e.target.result);
+                openProfileModal();
+                showToast('Аватар обновлён');
+            };
+            reader.readAsDataURL(file);
+        };
+        function closeProfileModal() { document.getElementById('profileModal').classList.remove('active'); }
+        
+        function updateUI() { 
+            if(token && currentUserName){ 
+                document.getElementById('navButtons').style.display='none'; 
+                document.getElementById('userInfo').style.display='flex'; 
+                document.getElementById('currentUserRole').innerHTML = currentUserRole === 'admin' ? 'Администратор' : (currentUserRole === 'manager' ? 'Менеджер' : (currentUserRole === 'user' ? 'Пользователь' : 'Наблюдатель'));
+                document.getElementById('heroSection').style.display='none'; 
+                document.getElementById('appCard').style.display='block'; 
+                loadTasks();
+                if(currentUserRole === 'admin') {
+                    document.getElementById('adminPanelBtn').style.display = 'flex';
+                } else {
+                    document.getElementById('adminPanelBtn').style.display = 'none';
+                }
+                if(currentUserRole === 'viewer') {
+                    document.getElementById('createTaskBtn').style.display = 'none';
+                } else {
+                    document.getElementById('createTaskBtn').style.display = 'block';
+                }
+            } else { 
+                document.getElementById('navButtons').style.display='flex'; 
+                document.getElementById('userInfo').style.display='none'; 
+                document.getElementById('heroSection').style.display='block'; 
+                document.getElementById('appCard').style.display='none'; 
+            } 
+        }
+
+        function loadUsers() { 
+            fetch('/users').then(r=>r.json()).then(users=>{ usersList=users; 
+                currentUserId = users.find(u => u.username === currentUserName)?.id;
+                renderUserFilterDropdown();
+            }); 
+        }
+        
+        function openLoginModal() { document.getElementById('loginModal').classList.add('active'); }
+        function closeLoginModal() { document.getElementById('loginModal').classList.remove('active'); }
+        function openRegisterModal() { document.getElementById('registerModal').classList.add('active'); }
+        function closeRegisterModal() { document.getElementById('registerModal').classList.remove('active'); }
+        function openCreateModal() { 
+            document.getElementById('createModal').classList.add('active'); 
+            document.getElementById('taskTitle').value=''; 
+            document.getElementById('taskDesc').value=''; 
+            selectedAssigneeId = null; 
+            renderAssigneeSelector(); 
+        }
+        function closeCreateModal() { document.getElementById('createModal').classList.remove('active'); }
+        let editTaskId=null;
+        function openEditModal(id, title, desc) { if (!canEditTask()) return; editTaskId=id; document.getElementById('editTitle').value=title; document.getElementById('editDesc').value=desc||''; document.getElementById('editModal').classList.add('active'); }
+        function closeEditModal() { document.getElementById('editModal').classList.remove('active'); editTaskId=null; }
+        function setFilter(filter) { currentFilter=filter; document.querySelectorAll('.filter-chip').forEach(btn=>{ if(btn.getAttribute('data-filter')===filter) btn.classList.add('active'); else btn.classList.remove('active'); }); loadTasks(); }
+        
+        function saveSession() {
+            if (currentUserName && currentUserRole && token) {
+                localStorage.setItem('flowspace_user', JSON.stringify({ token: token, username: currentUserName, role: currentUserRole }));
+                localStorage.setItem(`lastLogin_${currentUserName}`, new Date().toLocaleDateString('ru-RU') + ' ' + new Date().toLocaleTimeString('ru-RU'));
+            }
+        }
+        function loadSession() {
+            let saved = localStorage.getItem('flowspace_user');
+            if (saved) {
+                try {
+                    let data = JSON.parse(saved);
+                    token = data.token;
+                    currentUserName = data.username;
+                    currentUserRole = data.role;
+                    return true;
+                } catch(e) {}
+            }
+            return false;
+        }
+        function clearSession() { localStorage.removeItem('flowspace_user'); }
+        
+        function logout() { 
+            token = null; currentUserName = ''; currentUserRole = ''; 
+            clearSession();
+            updateUI(); 
+            showToast('Вы вышли'); 
+        }
+
+        function register() { let u=document.getElementById('regUsername').value, p=document.getElementById('regPassword').value; if(!u||!p) return showToast('Заполните поля','error'); fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})}).then(r=>r.json()).then(d=>{ if(d.message==='OK'){ showToast('Регистрация успешна'); closeRegisterModal(); openLoginModal(); } else showToast(d.error||'Ошибка','error'); }); }
+        
+        function login() { let u=document.getElementById('loginUsername').value, p=document.getElementById('loginPassword').value; if(!u||!p) return showToast('Введите данные','error'); fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})}).then(r=>r.json()).then(d=>{ if(d.token){ token=d.token; currentUserName=d.username; currentUserRole=d.role; saveSession(); closeLoginModal(); updateUI(); loadUsers(); showToast(`Добро пожаловать, ${u}!`); } else showToast('Неверный логин/пароль','error'); }); }
+        
+        function loadTasks() { 
+            fetch('/tasks').then(r=>r.json()).then(tasks=>{ 
+                let filtered = tasks; 
+                if (currentFilter) filtered = filtered.filter(t => t.status === currentFilter); 
+                if (currentUserFilter) filtered = filtered.filter(t => t.assignee === currentUserFilter); 
+                if (filtered.length === 0) { 
+                    document.getElementById('taskList').innerHTML = '<div class="empty-state">Нет задач</div>'; 
+                    return; 
+                } 
+                document.getElementById('taskList').innerHTML = `
+                    <table class="tasks-table">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Статус</th>
+                                <th>Исполнитель</th>
+                                <th>Создал</th>
+                                <th>Дата создания</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${filtered.map(t => `
+                                <tr>
+                                    <td>
+                                        <div class="task-title">${escapeHtml(t.title)}</div>
+                                        <div class="task-desc">${escapeHtml(t.description || '')}</div>
+                                    </td>
+                                    <td>
+                                        <div class="status-chips">
+                                            ${canChangeStatus(t) ? `
+                                                <button class="status-chip ${t.status === 'To Do' ? 'active-todo' : ''}" onclick="updateStatus(${t.id}, 'To Do')">Нужно сделать</button>
+                                                <button class="status-chip ${t.status === 'In Progress' ? 'active-progress' : ''}" onclick="updateStatus(${t.id}, 'In Progress')">В работе</button>
+                                                <button class="status-chip ${t.status === 'Done' ? 'active-done' : ''}" onclick="updateStatus(${t.id}, 'Done')">Готово</button>
+                                            ` : `
+                                                <span class="status-chip ${t.status === 'To Do' ? 'active-todo' : t.status === 'In Progress' ? 'active-progress' : 'active-done'}">
+                                                    ${t.status === 'To Do' ? 'Нужно сделать' : t.status === 'In Progress' ? 'В работе' : 'Готово'}
+                                                </span>
+                                            `}
+                                        </div>
+                                    </td>
+                                    <td>${escapeHtml(t.assignee || '—')}</td>
+                                    <td>${escapeHtml(t.created_by || '—')}</td>
+                                    <td>${escapeHtml(t.created_at || '—')}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            ${currentUserRole !== 'viewer' ? `
+                                                <button class="action-btn" onclick="openEditModal(${t.id}, '${escapeHtml(t.title)}', '${escapeHtml(t.description || '')}')">✏️</button>
+                                                <button class="action-btn delete-btn" onclick="openDeleteModal(${t.id})">🗑️</button>
+                                            ` : ''}
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `; 
+            }); 
+        }
+        
+        function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+        function updateStatus(id,status){ fetch(`/tasks/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})}).then(()=>{ showToast('Статус обновлён'); loadTasks(); }); }
+        function createTask(){ let title=document.getElementById('taskTitle').value.trim(); if(!title) return showToast('Введите название','error'); let desc=document.getElementById('taskDesc').value.trim(); let assigneeUser = usersList.find(u => u.id === selectedAssigneeId); fetch('/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,description:desc,assignee:assigneeUser ? assigneeUser.username : '', created_by: currentUserName})}).then(()=>{ showToast('Задача создана'); closeCreateModal(); loadTasks(); }); }
+        function saveEditTask(){ let title=document.getElementById('editTitle').value.trim(); if(!title) return showToast('Введите название','error'); let desc=document.getElementById('editDesc').value.trim(); fetch(`/tasks/${editTaskId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,description:desc})}).then(()=>{ showToast('Задача обновлена'); closeEditModal(); loadTasks(); }); }
+        
+        if (loadSession()) { updateUI(); loadUsers(); } else { updateUI(); }
+    </script>
+</body>
+</html>
